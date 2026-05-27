@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICO Commercial — Deal Pipeline Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --navy: #1a2744;
+      --teal: #0d7377;
+      --white: #ffffff;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --column: #f1f3f5;
+      --column-head: #e9ecef;
+      --shadow: 0 12px 30px rgba(26, 39, 68, 0.08);
+      --shadow-soft: 0 6px 18px rgba(26, 39, 68, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--navy);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(100%, 1660px);
+      margin: 0 auto;
+      padding: 24px 22px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .logo {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      color: var(--teal);
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(1.25rem, 2vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .broker-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .broker-badge,
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .broker-badge {
+      padding: 8px 12px;
+      background: rgba(13, 115, 119, 0.1);
+      color: var(--teal);
+      border: 1px solid rgba(13, 115, 119, 0.18);
+    }
+
+    .mini-badge {
+      padding: 4px 8px;
+      background: rgba(13, 115, 119, 0.1);
+      color: var(--teal);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--navy);
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(26, 39, 68, 0.08);
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--white);
+    }
+
+    .btn.danger {
+      color: var(--danger);
+    }
+
+    .btn.ghost {
+      background: #f8fafc;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .kpi-card {
+      min-height: 106px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .kpi-label {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .kpi-card.warning .kpi-value {
+      color: var(--danger);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(270px, 1fr));
+      gap: 14px;
+      align-items: start;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scroll-snap-type: x proximity;
+    }
+
+    .column {
+      min-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--column);
+      scroll-snap-align: start;
+    }
+
+    .column.closed-won {
+      background: rgba(22, 163, 74, 0.08);
+      border-color: rgba(22, 163, 74, 0.2);
+    }
+
+    .column.closed-lost {
+      background: rgba(220, 38, 38, 0.07);
+      border-color: rgba(220, 38, 38, 0.2);
+    }
+
+    .column-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px 8px 0 0;
+      background: var(--column-head);
+    }
+
+    .closed-won .column-header {
+      background: rgba(22, 163, 74, 0.12);
+    }
+
+    .closed-lost .column-header {
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    .column-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .column h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .count-pill {
+      min-width: 26px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-align: center;
+      color: var(--navy);
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .column-total {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .card-list {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .deal-card {
+      position: relative;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid transparent;
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: 0 8px 20px rgba(26, 39, 68, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .deal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .deal-card.closed-won-card {
+      border-left-color: var(--success);
+    }
+
+    .deal-card.closed-lost-card {
+      border-left-color: var(--danger);
+      opacity: 0.7;
+    }
+
+    .deal-card.highlight {
+      animation: flash 1.1s ease;
+    }
+
+    @keyframes flash {
+      0% { background: rgba(13, 115, 119, 0.16); }
+      100% { background: var(--white); }
+    }
+
+    .deal-card h3 {
+      margin: 0 0 7px;
+      color: var(--navy);
+      font-size: 1rem;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .deal-value {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .meta-grid {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-row strong {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .note-line {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--danger);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .card-actions .btn {
+      min-height: 32px;
+      padding: 7px 8px;
+      font-size: 0.76rem;
+    }
+
+    .stage-select {
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 28px 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--navy);
+      background: var(--white);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .menu-wrap {
+      position: relative;
+    }
+
+    .icon-btn {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+
+    .menu {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 10;
+      display: none;
+      width: 150px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .menu.open {
+      display: grid;
+    }
+
+    .menu button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--navy);
+      text-align: left;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .menu button:hover {
+      background: #f3f4f6;
+    }
+
+    .menu button.danger {
+      color: var(--danger);
+    }
+
+    .empty-state {
+      min-height: 120px;
+      display: grid;
+      place-items: center;
+      border: 1.5px dashed #cfd5dc;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 30;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 16px 32px rgba(13, 115, 119, 0.28);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .fab:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 38px rgba(13, 115, 119, 0.34);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(17, 24, 39, 0.62);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal {
+      width: min(100%, 760px);
+      max-height: min(92vh, 900px);
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+      transform: scale(0.96);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.active .modal {
+      transform: scale(1);
+    }
+
+    .modal.small {
+      width: min(100%, 460px);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #fbfcfd;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--navy);
+      background: #eef0f2;
+    }
+
+    .modal-body {
+      max-height: calc(92vh - 75px);
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--navy);
+      padding: 10px 11px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(13, 115, 119, 0.65);
+      box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.12);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .selector-copy {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .activity-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .activity-section h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 12px 12px 12px 16px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+
+    .timeline-item strong {
+      display: block;
+      color: var(--navy);
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .timeline-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        padding: 14px 12px 92px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .broker-tools {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: 1fr;
+        overflow-x: visible;
+      }
+
+      .column {
+        min-height: auto;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .icon-btn {
+        width: 100%;
+      }
+
+      .menu {
+        left: 0;
+        right: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="10" width="12" height="44" rx="3" fill="currentColor"></rect>
+          <path d="M24 18c0-4.4 3.6-8 8-8h8c10.5 0 19 8.5 19 19v6c0 10.5-8.5 19-19 19h-8c-4.4 0-8-3.6-8-8V18Zm12 3c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h4c4.4 0 8-3.6 8-8v-6c0-4.4-3.6-8-8-8h-4Z" fill="currentColor" opacity="0.92"></path>
+          <path d="M43 18h10v10H43c-2.8 0-5 2.2-5 5s2.2 5 5 5h10v10H43c-8.3 0-15-6.7-15-15s6.7-15 15-15Z" fill="#1a2744" opacity="0.22"></path>
+        </svg>
+        <div>
+          <h1>ICO Commercial</h1>
+          <p>Deal Pipeline</p>
+        </div>
+      </div>
+      <div class="broker-tools">
+        <span class="broker-badge" id="selectedBrokerBadge">No broker selected</span>
+        <button class="btn ghost" id="switchBrokerBtn" type="button">Switch Broker</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Pipeline summary">
+      <article class="kpi-card">
+        <p class="kpi-label">Total Active Deals</p>
+        <p class="kpi-value" id="kpiActive">0</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Total Pipeline Value</p>
+        <p class="kpi-value" id="kpiValue">$0</p>
+      </article>
+      <article class="kpi-card" id="kpiOverdueCard">
+        <p class="kpi-label">Deals Overdue Follow-Up</p>
+        <p class="kpi-value" id="kpiOverdue">0</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Deals Closing This Month</p>
+        <p class="kpi-value" id="kpiClosing">0</p>
+      </article>
+    </section>
+
+    <main class="board" id="board" aria-label="Deal stages"></main>
+  </div>
+
+  <button class="fab" id="addDealBtn" type="button" aria-label="Add deal">+</button>
+
+  <div class="modal-backdrop" id="brokerModal" data-modal>
+    <section class="modal small" role="dialog" aria-modal="true" aria-labelledby="brokerTitle">
+      <div class="modal-header">
+        <h2 id="brokerTitle">Who are you?</h2>
+        <button class="close-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="selector-copy">Select a broker view for this demo session.</p>
+        <div class="form-field">
+          <label for="brokerSelect">Broker</label>
+          <select id="brokerSelect"></select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="saveBrokerBtn" type="button">Continue</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="dealModal" data-modal>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+      <div class="modal-header">
+        <h2 id="dealModalTitle">Add Deal</h2>
+        <button class="close-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="dealForm">
+          <input type="hidden" id="dealId">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="prospectName">Prospect Name *</label>
+              <input id="prospectName" type="text" required>
+            </div>
+            <div class="form-field">
+              <label for="companyName">Company Name</label>
+              <input id="companyName" type="text">
+            </div>
+            <div class="form-field">
+              <label for="dealValue">Deal Value ($)</label>
+              <input id="dealValue" type="number" min="0" step="1000">
+            </div>
+            <div class="form-field">
+              <label for="brokerAssigned">Broker Assigned</label>
+              <select id="brokerAssigned"></select>
+            </div>
+            <div class="form-field">
+              <label for="currentStage">Current Stage</label>
+              <select id="currentStage"></select>
+            </div>
+            <div class="form-field">
+              <label for="nextFollowUp">Next Follow-Up Date</label>
+              <input id="nextFollowUp" type="date">
+            </div>
+            <div class="form-field full">
+              <label for="propertyAddress">Property Address</label>
+              <input id="propertyAddress" type="text">
+            </div>
+            <div class="form-field full">
+              <label for="dealNotes">Notes</label>
+              <textarea id="dealNotes"></textarea>
+            </div>
+          </div>
+          <div class="activity-section" id="activitySection" hidden>
+            <h3>Activity Log</h3>
+            <div class="timeline" id="activityTimeline"></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn ghost" type="button" data-close>Cancel</button>
+            <button class="btn primary" type="submit">Save Deal</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="logModal" data-modal>
+    <section class="modal small" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+      <div class="modal-header">
+        <h2 id="logModalTitle">Log Contact</h2>
+        <button class="close-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="logForm">
+          <input type="hidden" id="logDealId">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="contactDate">Contact Date</label>
+              <input id="contactDate" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="loggedBy">Logged By</label>
+              <select id="loggedBy"></select>
+            </div>
+            <div class="form-field full">
+              <label for="contactType">Contact Type</label>
+              <select id="contactType"></select>
+            </div>
+            <div class="form-field full">
+              <label for="contactNotes">Notes *</label>
+              <textarea id="contactNotes" required></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn ghost" type="button" data-close>Cancel</button>
+            <button class="btn primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="lostModal" data-modal>
+    <section class="modal small" role="dialog" aria-modal="true" aria-labelledby="lostModalTitle">
+      <div class="modal-header">
+        <h2 id="lostModalTitle">Mark Deal Lost</h2>
+        <button class="close-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="lostForm">
+          <input type="hidden" id="lostDealId">
+          <div class="form-field">
+            <label for="lossReason">Loss Reason</label>
+            <select id="lossReason">
+              <option>Price</option>
+              <option>Timing</option>
+              <option>Competition</option>
+              <option>No Decision</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button class="btn ghost" type="button" data-close>Cancel</button>
+            <button class="btn primary" type="submit">Save Reason</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const brokers = ["Ryan Tapley", "Cameron Tapley", "Larry Indermuehle", "Seth Green", "Gloria Casimir"];
+    const brokerChoices = [...brokers, "All Brokers (admin view)"];
+    const stages = [
+      "Prospecting",
+      "Initial Contact",
+      "Needs Analysis",
+      "Proposal Sent",
+      "LOI Submitted",
+      "Under Contract",
+      "Closed Won",
+      "Closed Lost"
+    ];
+    const contactTypes = ["Phone Call", "Email", "In-Person Meeting", "Site Tour", "Text"];
+    const closedStages = ["Closed Won", "Closed Lost"];
+
+    let selectedBroker = "";
+    let activeMenuId = null;
+    let highlightedDealId = null;
+    let nextId = 13;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const els = {
+      board: document.getElementById("board"),
+      selectedBrokerBadge: document.getElementById("selectedBrokerBadge"),
+      switchBrokerBtn: document.getElementById("switchBrokerBtn"),
+      addDealBtn: document.getElementById("addDealBtn"),
+      brokerModal: document.getElementById("brokerModal"),
+      brokerSelect: document.getElementById("brokerSelect"),
+      saveBrokerBtn: document.getElementById("saveBrokerBtn"),
+      dealModal: document.getElementById("dealModal"),
+      dealModalTitle: document.getElementById("dealModalTitle"),
+      dealForm: document.getElementById("dealForm"),
+      dealId: document.getElementById("dealId"),
+      prospectName: document.getElementById("prospectName"),
+      companyName: document.getElementById("companyName"),
+      dealValue: document.getElementById("dealValue"),
+      brokerAssigned: document.getElementById("brokerAssigned"),
+      currentStage: document.getElementById("currentStage"),
+      propertyAddress: document.getElementById("propertyAddress"),
+      nextFollowUp: document.getElementById("nextFollowUp"),
+      dealNotes: document.getElementById("dealNotes"),
+      activitySection: document.getElementById("activitySection"),
+      activityTimeline: document.getElementById("activityTimeline"),
+      logModal: document.getElementById("logModal"),
+      logForm: document.getElementById("logForm"),
+      logDealId: document.getElementById("logDealId"),
+      contactDate: document.getElementById("contactDate"),
+      loggedBy: document.getElementById("loggedBy"),
+      contactType: document.getElementById("contactType"),
+      contactNotes: document.getElementById("contactNotes"),
+      lostModal: document.getElementById("lostModal"),
+      lostForm: document.getElementById("lostForm"),
+      lostDealId: document.getElementById("lostDealId"),
+      lossReason: document.getElementById("lossReason"),
+      kpiActive: document.getElementById("kpiActive"),
+      kpiValue: document.getElementById("kpiValue"),
+      kpiOverdue: document.getElementById("kpiOverdue"),
+      kpiOverdueCard: document.getElementById("kpiOverdueCard"),
+      kpiClosing: document.getElementById("kpiClosing")
+    };
+
+    function offsetDate(days) {
+      const date = new Date(today);
+      date.setDate(date.getDate() + days);
+      return toInputDate(date);
+    }
+
+    function toInputDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseDate(dateString) {
+      if (!dateString) return null;
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "Not set";
+      return parseDate(dateString).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function latestLog(deal) {
+      return deal.activityLog[deal.activityLog.length - 1];
+    }
+
+    function lastContactDate(deal) {
+      const entry = [...deal.activityLog].reverse().find(item => contactTypes.includes(item.type));
+      return entry ? entry.date : deal.lastContacted;
+    }
+
+    function isOverdue(deal) {
+      const followUp = parseDate(deal.nextFollowUp);
+      return Boolean(followUp && followUp < today && !closedStages.includes(deal.stage));
+    }
+
+    function isClosingThisMonth(deal) {
+      const followUp = parseDate(deal.nextFollowUp);
+      return Boolean(
+        followUp &&
+        !closedStages.includes(deal.stage) &&
+        followUp.getMonth() === today.getMonth() &&
+        followUp.getFullYear() === today.getFullYear()
+      );
+    }
+
+    const deals = [
+      {
+        id: 1,
+        prospect: "Maya Hernandez",
+        company: "Bayou Logistics Group",
+        value: 1850000,
+        broker: "Ryan Tapley",
+        stage: "Prospecting",
+        address: "11820 North Freeway, Houston, TX",
+        nextFollowUp: offsetDate(-4),
+        lastContacted: offsetDate(-9),
+        notes: "Initial industrial expansion target near North Freeway.",
+        activityLog: [
+          { date: offsetDate(-18), broker: "Ryan Tapley", type: "Phone Call", note: "Intro call about 24k sqft warehouse requirement near I-45." },
+          { date: offsetDate(-9), broker: "Ryan Tapley", type: "Email", note: "Shared market availability and requested timing details." }
+        ]
+      },
+      {
+        id: 2,
+        prospect: "Daniel Cho",
+        company: "Heights Specialty Foods",
+        value: 925000,
+        broker: "Cameron Tapley",
+        stage: "Initial Contact",
+        address: "2520 Airline Drive, Houston, TX",
+        nextFollowUp: offsetDate(2),
+        lastContacted: offsetDate(-2),
+        notes: "Client reviewing second-generation retail kitchen options.",
+        activityLog: [
+          { date: offsetDate(-7), broker: "Cameron Tapley", type: "Email", note: "Sent retail availability in Heights and Garden Oaks trade areas." },
+          { date: offsetDate(-2), broker: "Cameron Tapley", type: "Phone Call", note: "Discussed hood venting needs and delivery access." }
+        ]
+      },
+      {
+        id: 3,
+        prospect: "Priya Raman",
+        company: "MedPark Imaging",
+        value: 2425000,
+        broker: "Gloria Casimir",
+        stage: "Needs Analysis",
+        address: "9099 Katy Freeway, Houston, TX",
+        nextFollowUp: offsetDate(-1),
+        lastContacted: offsetDate(-5),
+        notes: "Medical office group needs parking ratio confirmation.",
+        activityLog: [
+          { date: offsetDate(-12), broker: "Gloria Casimir", type: "In-Person Meeting", note: "Met leadership team to define imaging center layout needs." },
+          { date: offsetDate(-5), broker: "Gloria Casimir", type: "Email", note: "Requested utility specs and parking counts from ownership." }
+        ]
+      },
+      {
+        id: 4,
+        prospect: "Marcus Williams",
+        company: "Third Coast Fitness",
+        value: 1310000,
+        broker: "Seth Green",
+        stage: "Proposal Sent",
+        address: "3401 Kirby Drive, Houston, TX",
+        nextFollowUp: offsetDate(5),
+        lastContacted: offsetDate(-1),
+        notes: "Follow up after partner review of rent schedule.",
+        activityLog: [
+          { date: offsetDate(-10), broker: "Seth Green", type: "Site Tour", note: "Toured property, client liked visibility and parking field." },
+          { date: offsetDate(-1), broker: "Seth Green", type: "Email", note: "Follow up — client reviewing proposal with partners." }
+        ]
+      },
+      {
+        id: 5,
+        prospect: "Olivia Bennett",
+        company: "Bennett Capital Partners",
+        value: 4800000,
+        broker: "Larry Indermuehle",
+        stage: "LOI Submitted",
+        address: "1200 McKinney Street, Houston, TX",
+        nextFollowUp: offsetDate(1),
+        lastContacted: offsetDate(-1),
+        notes: "LOI submitted for downtown value-add office acquisition.",
+        activityLog: [
+          { date: offsetDate(-8), broker: "Larry Indermuehle", type: "Phone Call", note: "Reviewed target pricing and required diligence timeline." },
+          { date: offsetDate(-1), broker: "Larry Indermuehle", type: "Email", note: "Sent LOI draft for review and coordinated seller feedback." }
+        ]
+      },
+      {
+        id: 6,
+        prospect: "Ethan Park",
+        company: "Gulf Coast Components",
+        value: 3125000,
+        broker: "Ryan Tapley",
+        stage: "Under Contract",
+        address: "7800 Wallisville Road, Houston, TX",
+        nextFollowUp: offsetDate(12),
+        lastContacted: offsetDate(-3),
+        notes: "Environmental report due before financing contingency.",
+        activityLog: [
+          { date: offsetDate(-21), broker: "Ryan Tapley", type: "In-Person Meeting", note: "Negotiated inspection access with ownership team." },
+          { date: offsetDate(-3), broker: "Ryan Tapley", type: "Email", note: "Title opened and diligence checklist circulated." }
+        ]
+      },
+      {
+        id: 7,
+        prospect: "Nadia Alvarez",
+        company: "Alvarez Dental Group",
+        value: 680000,
+        broker: "Gloria Casimir",
+        stage: "Closed Won",
+        address: "14421 Memorial Drive, Houston, TX",
+        nextFollowUp: offsetDate(-14),
+        lastContacted: offsetDate(-11),
+        notes: "Lease signed for Memorial-area dental office.",
+        activityLog: [
+          { date: offsetDate(-32), broker: "Gloria Casimir", type: "Site Tour", note: "Toured two dental-ready suites and shortlisted Memorial location." },
+          { date: offsetDate(-11), broker: "Gloria Casimir", type: "Email", note: "Deal marked as Closed Won" }
+        ]
+      },
+      {
+        id: 8,
+        prospect: "Victor Nguyen",
+        company: "East End Roasters",
+        value: 540000,
+        broker: "Cameron Tapley",
+        stage: "Closed Lost",
+        address: "2601 Navigation Boulevard, Houston, TX",
+        nextFollowUp: offsetDate(-6),
+        lastContacted: offsetDate(-6),
+        notes: "Client paused expansion after equipment cost increase.",
+        activityLog: [
+          { date: offsetDate(-14), broker: "Cameron Tapley", type: "Phone Call", note: "Discussed lease economics and patio requirements." },
+          { date: offsetDate(-6), broker: "Cameron Tapley", type: "Email", note: "Deal marked as Closed Lost — Reason: Timing" }
+        ]
+      },
+      {
+        id: 9,
+        prospect: "Katherine Ellis",
+        company: "Lone Star Lab Services",
+        value: 2150000,
+        broker: "Larry Indermuehle",
+        stage: "Needs Analysis",
+        address: "10101 Southwest Freeway, Houston, TX",
+        nextFollowUp: offsetDate(7),
+        lastContacted: offsetDate(-4),
+        notes: "Evaluating lab exhaust, power, and wet lab conversion costs.",
+        activityLog: [
+          { date: offsetDate(-11), broker: "Larry Indermuehle", type: "In-Person Meeting", note: "Mapped lab buildout requirements and desired delivery date." },
+          { date: offsetDate(-4), broker: "Larry Indermuehle", type: "Text", note: "Client confirmed board meeting next week for budget approval." }
+        ]
+      },
+      {
+        id: 10,
+        prospect: "Jamal Reed",
+        company: "Reed Logistics Advisors",
+        value: 3950000,
+        broker: "Seth Green",
+        stage: "Proposal Sent",
+        address: "5300 West Sam Houston Parkway N, Houston, TX",
+        nextFollowUp: offsetDate(-8),
+        lastContacted: offsetDate(-13),
+        notes: "Warehouse tenant comparing northwest Houston options.",
+        activityLog: [
+          { date: offsetDate(-20), broker: "Seth Green", type: "Site Tour", note: "Toured property, client interested in 30k sqft with yard." },
+          { date: offsetDate(-13), broker: "Seth Green", type: "Email", note: "Sent revised proposal with TI and free rent scenarios." }
+        ]
+      },
+      {
+        id: 11,
+        prospect: "Sofia Martinez",
+        company: "Museum District Pediatrics",
+        value: 1185000,
+        broker: "Gloria Casimir",
+        stage: "Initial Contact",
+        address: "4910 Main Street, Houston, TX",
+        nextFollowUp: offsetDate(4),
+        lastContacted: offsetDate(-2),
+        notes: "Pediatric practice wants transit access and covered parking.",
+        activityLog: [
+          { date: offsetDate(-6), broker: "Gloria Casimir", type: "Phone Call", note: "Confirmed preferred Museum District and Midtown submarkets." },
+          { date: offsetDate(-2), broker: "Gloria Casimir", type: "Email", note: "Sent medical office comps and sample floor plans." }
+        ]
+      },
+      {
+        id: 12,
+        prospect: "Caleb Foster",
+        company: "Foster Industrial Holdings",
+        value: 5650000,
+        broker: "Ryan Tapley",
+        stage: "Prospecting",
+        address: "15850 Export Plaza Drive, Houston, TX",
+        nextFollowUp: offsetDate(9),
+        lastContacted: offsetDate(-16),
+        notes: "Investor exploring Port Houston industrial outdoor storage.",
+        activityLog: [
+          { date: offsetDate(-22), broker: "Ryan Tapley", type: "Email", note: "Introduced off-market IOS opportunities near Port Houston." },
+          { date: offsetDate(-16), broker: "Ryan Tapley", type: "Phone Call", note: "Investor requested stabilized cap rate and lease term assumptions." }
+        ]
+      }
+    ];
+
+    function fillSelect(select, options, selectedValue = "") {
+      select.innerHTML = options.map(option => {
+        const selected = option === selectedValue ? " selected" : "";
+        return `<option value="${escapeHtml(option)}"${selected}>${escapeHtml(option)}</option>`;
+      }).join("");
+    }
+
+    function seedSelects() {
+      fillSelect(els.brokerSelect, brokerChoices, brokerChoices[0]);
+      fillSelect(els.brokerAssigned, brokers, brokers[0]);
+      fillSelect(els.loggedBy, brokers, brokers[0]);
+      fillSelect(els.currentStage, stages, stages[0]);
+      fillSelect(els.contactType, contactTypes, contactTypes[0]);
+    }
+
+    function render() {
+      renderHeader();
+      renderKpis();
+      renderBoard();
+    }
+
+    function renderHeader() {
+      els.selectedBrokerBadge.textContent = selectedBroker || "No broker selected";
+    }
+
+    function renderKpis() {
+      const activeDeals = deals.filter(deal => !closedStages.includes(deal.stage));
+      const overdueDeals = deals.filter(isOverdue);
+      els.kpiActive.textContent = activeDeals.length;
+      els.kpiValue.textContent = formatMoney(activeDeals.reduce((sum, deal) => sum + Number(deal.value || 0), 0));
+      els.kpiOverdue.textContent = overdueDeals.length;
+      els.kpiOverdueCard.classList.toggle("warning", overdueDeals.length > 0);
+      els.kpiClosing.textContent = deals.filter(isClosingThisMonth).length;
+    }
+
+    function renderBoard() {
+      els.board.innerHTML = stages.map(stage => {
+        const stageDeals = deals.filter(deal => deal.stage === stage);
+        const total = stageDeals.reduce((sum, deal) => sum + Number(deal.value || 0), 0);
+        const stageClass = stage === "Closed Won" ? "closed-won" : stage === "Closed Lost" ? "closed-lost" : "";
+        const cards = stageDeals.length
+          ? stageDeals.map(renderCard).join("")
+          : `<div class="empty-state">No deals</div>`;
+
+        return `
+          <section class="column ${stageClass}" aria-label="${escapeHtml(stage)}">
+            <div class="column-header">
+              <div class="column-title-row">
+                <h2>${escapeHtml(stage)}</h2>
+                <span class="count-pill">${stageDeals.length}</span>
+              </div>
+              <div class="column-total">${formatMoney(total)}</div>
+            </div>
+            <div class="card-list">${cards}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderCard(deal) {
+      const overdue = isOverdue(deal);
+      const recent = latestLog(deal);
+      const cardClass = [
+        deal.stage === "Closed Won" ? "closed-won-card" : "",
+        deal.stage === "Closed Lost" ? "closed-lost-card" : "",
+        highlightedDealId === deal.id ? "highlight" : ""
+      ].join(" ");
+
+      return `
+        <article class="deal-card ${cardClass}" data-id="${deal.id}">
+          <h3>${escapeHtml(deal.prospect || "Unnamed Prospect")}</h3>
+          <p class="deal-value">${formatMoney(deal.value)}</p>
+          <div class="meta-grid">
+            <div class="meta-row">
+              <span>Broker</span>
+              <span class="mini-badge">${escapeHtml(deal.broker)}</span>
+            </div>
+            <div class="meta-row">
+              <span>Last contacted</span>
+              <strong>${formatDate(lastContactDate(deal))}</strong>
+            </div>
+            <div class="meta-row">
+              <span>Next follow-up</span>
+              <strong>${formatDate(deal.nextFollowUp)}</strong>
+            </div>
+            ${overdue ? `<div class="meta-row"><span></span><span class="status-badge">OVERDUE</span></div>` : ""}
+            <div class="note-line" title="${escapeHtml(recent?.note || deal.notes || "No note")}">${escapeHtml(recent?.note || deal.notes || "No note")}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn" type="button" data-action="log" data-id="${deal.id}">Log Contact</button>
+            <label class="sr-only" for="stage-${deal.id}">Move Stage</label>
+            <select class="stage-select" id="stage-${deal.id}" data-action="move" data-id="${deal.id}" aria-label="Move Stage">
+              ${stages.map(stage => `<option value="${escapeHtml(stage)}"${stage === deal.stage ? " selected" : ""}>${escapeHtml(stage)}</option>`).join("")}
+            </select>
+            <div class="menu-wrap">
+              <button class="btn icon-btn" type="button" data-action="menu" data-id="${deal.id}" aria-label="More actions">⋯</button>
+              <div class="menu ${activeMenuId === deal.id ? "open" : ""}" data-menu="${deal.id}">
+                <button type="button" data-action="edit" data-id="${deal.id}">Edit Deal</button>
+                <button type="button" data-action="won" data-id="${deal.id}">Mark Won</button>
+                <button type="button" data-action="lost" data-id="${deal.id}">Mark Lost</button>
+                <button class="danger" type="button" data-action="delete" data-id="${deal.id}">Delete</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openModal(modal) {
+      modal.classList.add("active");
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove("active");
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll("[data-modal]").forEach(closeModal);
+    }
+
+    function openBrokerModal(force = false) {
+      if (selectedBroker) {
+        els.brokerSelect.value = selectedBroker;
+      }
+      openModal(els.brokerModal);
+      els.brokerModal.querySelector(".close-btn").style.display = force ? "none" : "";
+    }
+
+    function openAddDealModal() {
+      els.dealForm.reset();
+      els.dealId.value = "";
+      els.dealModalTitle.textContent = "Add Deal";
+      els.prospectName.value = "";
+      els.companyName.value = "";
+      els.dealValue.value = "";
+      els.propertyAddress.value = "";
+      els.nextFollowUp.value = offsetDate(3);
+      els.dealNotes.value = "";
+      fillSelect(els.brokerAssigned, brokers, brokers.includes(selectedBroker) ? selectedBroker : brokers[0]);
+      fillSelect(els.currentStage, stages, stages[0]);
+      els.activitySection.hidden = true;
+      els.activityTimeline.innerHTML = "";
+      openModal(els.dealModal);
+    }
+
+    function openEditDealModal(id) {
+      const deal = findDeal(id);
+      if (!deal) return;
+      els.dealForm.reset();
+      els.dealId.value = deal.id;
+      els.dealModalTitle.textContent = "Edit Deal";
+      els.prospectName.value = deal.prospect;
+      els.companyName.value = deal.company;
+      els.dealValue.value = deal.value;
+      fillSelect(els.brokerAssigned, brokers, deal.broker);
+      fillSelect(els.currentStage, stages, deal.stage);
+      els.propertyAddress.value = deal.address;
+      els.nextFollowUp.value = deal.nextFollowUp;
+      els.dealNotes.value = deal.notes;
+      els.activitySection.hidden = false;
+      renderActivity(deal);
+      openModal(els.dealModal);
+    }
+
+    function renderActivity(deal) {
+      els.activityTimeline.innerHTML = [...deal.activityLog].reverse().map(entry => `
+        <div class="timeline-item">
+          <strong>${formatDate(entry.date)} · ${escapeHtml(entry.broker)} · ${escapeHtml(entry.type)}</strong>
+          <p>${escapeHtml(entry.note)}</p>
+        </div>
+      `).join("") || `<div class="empty-state">No activity yet</div>`;
+    }
+
+    function openLogModal(id) {
+      const deal = findDeal(id);
+      if (!deal) return;
+      els.logForm.reset();
+      els.logDealId.value = deal.id;
+      els.contactDate.value = toInputDate(today);
+      fillSelect(els.loggedBy, brokers, brokers.includes(selectedBroker) ? selectedBroker : deal.broker);
+      fillSelect(els.contactType, contactTypes, contactTypes[0]);
+      els.contactNotes.value = "";
+      openModal(els.logModal);
+    }
+
+    function openLostModal(id) {
+      els.lostForm.reset();
+      els.lostDealId.value = id;
+      els.lossReason.value = "Price";
+      openModal(els.lostModal);
+    }
+
+    function findDeal(id) {
+      return deals.find(deal => deal.id === Number(id));
+    }
+
+    function logActivity(deal, type, note, broker = selectedBroker || deal.broker, date = toInputDate(today)) {
+      deal.activityLog.push({ date, broker, type, note });
+      deal.lastContacted = date;
+      deal.notes = note;
+    }
+
+    function moveDeal(id, stage, autoLog = true) {
+      const deal = findDeal(id);
+      if (!deal || deal.stage === stage) return;
+      deal.stage = stage;
+      highlightedDealId = deal.id;
+      if (autoLog) {
+        logActivity(deal, "Stage Change", `Moved to ${stage}`, selectedBroker || deal.broker);
+      }
+      render();
+      window.setTimeout(() => {
+        if (highlightedDealId === deal.id) {
+          highlightedDealId = null;
+          render();
+        }
+      }, 1100);
+    }
+
+    function saveDeal(event) {
+      event.preventDefault();
+      const id = els.dealId.value;
+      const payload = {
+        prospect: els.prospectName.value.trim(),
+        company: els.companyName.value.trim(),
+        value: Number(els.dealValue.value || 0),
+        broker: els.brokerAssigned.value,
+        stage: els.currentStage.value,
+        address: els.propertyAddress.value.trim(),
+        nextFollowUp: els.nextFollowUp.value,
+        notes: els.dealNotes.value.trim()
+      };
+
+      if (!payload.prospect) {
+        els.prospectName.focus();
+        return;
+      }
+
+      if (id) {
+        const deal = findDeal(id);
+        if (!deal) return;
+        Object.assign(deal, payload);
+      } else {
+        deals.push({
+          id: nextId++,
+          ...payload,
+          lastContacted: "",
+          activityLog: [
+            {
+              date: toInputDate(today),
+              broker: payload.broker,
+              type: "Created",
+              note: payload.notes || "Deal created"
+            }
+          ]
+        });
+      }
+
+      closeModal(els.dealModal);
+      render();
+    }
+
+    function saveContact(event) {
+      event.preventDefault();
+      const deal = findDeal(els.logDealId.value);
+      const note = els.contactNotes.value.trim();
+      if (!deal || !note) {
+        els.contactNotes.focus();
+        return;
+      }
+      logActivity(deal, els.contactType.value, note, els.loggedBy.value, els.contactDate.value);
+      closeModal(els.logModal);
+      render();
+    }
+
+    function saveLoss(event) {
+      event.preventDefault();
+      const deal = findDeal(els.lostDealId.value);
+      if (!deal) return;
+      deal.stage = "Closed Lost";
+      highlightedDealId = deal.id;
+      logActivity(deal, "Closed Lost", `Deal marked as Closed Lost — Reason: ${els.lossReason.value}`, selectedBroker || deal.broker);
+      closeModal(els.lostModal);
+      render();
+      window.setTimeout(() => {
+        highlightedDealId = null;
+        render();
+      }, 1100);
+    }
+
+    function markWon(id) {
+      const deal = findDeal(id);
+      if (!deal) return;
+      deal.stage = "Closed Won";
+      highlightedDealId = deal.id;
+      logActivity(deal, "Closed Won", "Deal marked as Closed Won", selectedBroker || deal.broker);
+      render();
+      window.setTimeout(() => {
+        highlightedDealId = null;
+        render();
+      }, 1100);
+    }
+
+    function deleteDeal(id) {
+      const index = deals.findIndex(deal => deal.id === Number(id));
+      if (index === -1) return;
+      const confirmed = window.confirm("Delete this deal from the demo board?");
+      if (!confirmed) return;
+      deals.splice(index, 1);
+      render();
+    }
+
+    function handleBoardClick(event) {
+      const target = event.target.closest("[data-action]");
+      if (!target) {
+        activeMenuId = null;
+        renderBoard();
+        return;
+      }
+
+      const action = target.dataset.action;
+      const id = Number(target.dataset.id);
+
+      if (action !== "menu") {
+        activeMenuId = null;
+      }
+
+      if (action === "log") openLogModal(id);
+      if (action === "menu") {
+        activeMenuId = activeMenuId === id ? null : id;
+        renderBoard();
+      }
+      if (action === "edit") openEditDealModal(id);
+      if (action === "won") markWon(id);
+      if (action === "lost") openLostModal(id);
+      if (action === "delete") deleteDeal(id);
+    }
+
+    function handleStageChange(event) {
+      const select = event.target.closest("select[data-action='move']");
+      if (!select) return;
+      moveDeal(Number(select.dataset.id), select.value);
+    }
+
+    function initEvents() {
+      els.switchBrokerBtn.addEventListener("click", () => openBrokerModal(false));
+      els.addDealBtn.addEventListener("click", openAddDealModal);
+      els.saveBrokerBtn.addEventListener("click", () => {
+        selectedBroker = els.brokerSelect.value;
+        closeModal(els.brokerModal);
+        renderHeader();
+      });
+      els.dealForm.addEventListener("submit", saveDeal);
+      els.logForm.addEventListener("submit", saveContact);
+      els.lostForm.addEventListener("submit", saveLoss);
+      els.board.addEventListener("click", handleBoardClick);
+      els.board.addEventListener("change", handleStageChange);
+
+      document.addEventListener("click", event => {
+        if (!event.target.closest(".menu-wrap") && activeMenuId !== null) {
+          activeMenuId = null;
+          renderBoard();
+        }
+      });
+
+      document.querySelectorAll("[data-close]").forEach(button => {
+        button.addEventListener("click", () => {
+          const modal = button.closest("[data-modal]");
+          if (modal === els.brokerModal && !selectedBroker) return;
+          closeModal(modal);
+        });
+      });
+
+      document.querySelectorAll("[data-modal]").forEach(backdrop => {
+        backdrop.addEventListener("click", event => {
+          if (event.target !== backdrop) return;
+          if (backdrop === els.brokerModal && !selectedBroker) return;
+          closeModal(backdrop);
+        });
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        document.querySelectorAll("[data-modal].active").forEach(modal => {
+          if (modal === els.brokerModal && !selectedBroker) return;
+          closeModal(modal);
+        });
+        if (activeMenuId !== null) {
+          activeMenuId = null;
+          renderBoard();
+        }
+      });
+    }
+
+    seedSelects();
+    initEvents();
+    render();
+    openBrokerModal(true);
+  </script>
+</body>
+</html>
